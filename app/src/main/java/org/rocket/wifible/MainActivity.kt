@@ -33,6 +33,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
+        // Создание интерфейса
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(30, 30, 30, 30)
@@ -41,11 +42,11 @@ class MainActivity : AppCompatActivity() {
         output.setPadding(0, 30, 0, 30)
         
         inputName = EditText(this)
-        inputName.hint = "Имя устройства"
+        inputName.hint = "Имя устройства (до 10 символов)"
         inputName.setText("MY_NAME")
 
         inputMessage = EditText(this)
-        inputMessage.hint = "Текст рекламы"
+        inputMessage.hint = "Текст рекламы (до 20 символов)"
         inputMessage.setText("HELLO")
 
         val btnStart = Button(this)
@@ -64,12 +65,14 @@ class MainActivity : AppCompatActivity() {
         
         setContentView(root)
 
+        // Инициализация Bluetooth
         val bm = getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
         val adapter = bm.adapter
         if (adapter != null && adapter.isEnabled) {
             advertiser = adapter.bluetoothLeAdvertiser
         }
 
+        // Запрос разрешений
         ActivityCompat.requestPermissions(this, arrayOf(
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.BLUETOOTH_ADVERTISE,
@@ -90,7 +93,7 @@ class MainActivity : AppCompatActivity() {
 
         val appContext = applicationContext 
 
-        // 1. Создаем поток (без вызова start())
+        // Создаем объект потока
         spamThread = Thread {
             val messageBytes = inputMessage.text.toString().toByteArray(Charsets.UTF_8)
             var safeBytes = messageBytes
@@ -114,7 +117,7 @@ class MainActivity : AppCompatActivity() {
                         .setTimeout(0)
                         .build()
 
-                    // Проверка разрешений перед сменой имени (требование Android 12+)
+                    // Безопасная смена имени (требуется для Android 12+)
                     if (ContextCompat.checkSelfPermission(appContext, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
                         val bm = appContext.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
                         val adapter = bm.adapter
@@ -155,7 +158,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        // 2. Запускаем поток отдельной строкой
+        // Запускаем поток отдельной строкой (исправление ошибки компиляции)
         spamThread!!.start()
     }
 
